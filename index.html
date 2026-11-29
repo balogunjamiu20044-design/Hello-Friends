@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello Friends</title>
+<style>
+:root{--bg:#fff8f1;--card:#fff;--ink:#2b2320;--mute:#7a6c64;--acc:#e8590c;--ai:#fff;--line:#eadfd6;--me:#ffe3d0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1613;--card:#2a211c;--ink:#f5ece6;--mute:#b3a398;--acc:#ff8a4c;--ai:#1c1613;--line:#3d312a;--me:#4a2f20;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1613;--card:#2a211c;--ink:#f5ece6;--mute:#b3a398;--acc:#ff8a4c;--ai:#1c1613;--line:#3d312a;--me:#4a2f20;color-scheme:dark}
+html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:1}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:10px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;font-weight:600}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column;overflow-y:auto;padding:12px}
+.view.on{display:flex}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.card h3{margin:0 0 2px;font-size:16px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn,.sm{background:var(--acc);color:var(--ai);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700}
+.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.sm.g{background:none;color:var(--ink);border:1px solid var(--line)}
+.sm.r{background:none;color:#c92a2a;border:1px solid var(--line)}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.note{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;background:var(--me);border-radius:99px;padding:2px 8px;margin:4px 4px 0 0}
+h4{margin:14px 0 6px;color:var(--mute);font-size:13px;text-transform:uppercase}
+.cm{font-size:14px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.m{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);align-self:flex-start;overflow-wrap:anywhere}
+.m.me{background:var(--me);align-self:flex-end}
+#tmsgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 24px}
+.ov.on{display:block}.ov .box{max-width:420px;margin:0 auto}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;display:none;z-index:9}
+.card{display:flow-root}.av{float:left;margin-right:10px;border-radius:50%;background:var(--me);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}.tabs button{font-size:13px;padding:10px 2px}input[type=checkbox],input[type=file]{width:auto}label.c{font-weight:400;display:flex;gap:8px;align-items:center}select{font:inherit;padding:8px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+</style></head><body>
+<header><h1>👋 Hello Friends</h1></header>
+<div class="tabs"><button id="t-feed" class="on">Feed</button><button id="t-people">People</button><button id="t-msg">Chats</button><button id="t-act">Activity<span id="badge"></span></button><button id="t-me">Me</button></div>
+<main>
+<section class="view on" id="v-feed">
+  <div class="card"><textarea id="pText" rows="2" maxlength="500" placeholder="Share something with everyone…"></textarea><div class="row"><button class="btn" id="pBtn">Post</button></div></div>
+  <div id="feed"></div>
+</section>
+<section class="view" id="v-people"><div id="people"></div></section>
+<section class="view" id="v-msg">
+  <div id="flist"></div>
+  <div id="thread" style="display:none;flex:1;flex-direction:column;min-height:0">
+    <div class="row" style="margin:0 0 8px;align-items:center"><button class="sm g" id="back">← Back</button><b id="tname"></b></div>
+    <p class="note" id="tnote">🔒 End-to-end encrypted: only you and your friend can read these.</p>
+    <div id="tmsgs"></div>
+    <div class="row"><input id="tin" placeholder="Write a private message…" maxlength="500" style="flex:1" autocomplete="off"><button class="btn" id="tsend">Send</button></div>
+  </div>
+</section>
+<section class="view" id="v-act"><div id="act"></div></section>
+<section class="view" id="v-me">
+<div class="mp" id="me-home"><div id="meHome"></div></div>
+<div class="mp" id="me-priv" style="display:none"><button class="sm g" onclick="mePanel('home')">← Back</button><h3>Privacy</h3>
+<label class="c"><input type="checkbox" id="pNoList"> Hide me from the People list</label>
+<label class="c"><input type="checkbox" id="pFriendsPosts"> Only friends can see my posts</label>
+<label class="c"><input type="checkbox" id="pNoReq"> Don’t allow new friend requests</label>
+<p class="note">Blocked people never see you. These choices are applied by this app, so don’t post anything you wouldn’t want others with access to this page to see.</p></div>
+<div class="mp" id="me-set" style="display:none"><button class="sm g" onclick="mePanel('home')">← Back</button><h3>Settings</h3>
+<label>Appearance</label><select id="sTheme"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<label class="c"><input type="checkbox" id="sNotif"> Show activity notifications</label></div>
+<div class="mp" id="me-about" style="display:none"><button class="sm g" onclick="mePanel('home')">← Back</button><h3>About</h3>
+<p>Hello Friends helps people meet, post and chat.</p><p class="note">Private messages are end-to-end encrypted in your browser. Your secret key stays on this device, so a new device can’t read older private messages.</p><p class="note">Be kind. Use Report on anything that breaks the rules.</p></div>
+</section>
+</main>
+<div class="ov" id="noauth"><div class="box"><h2>Please sign in</h2><p class="note">You need to be signed in to Claude (and have Contributor access to this page) to sign up and log in here.</p></div></div>
+<div class="ov" id="gate"><div class="box">
+  <h2>Edit your profile</h2>
+  <label>Profile picture</label><div class="row" style="align-items:center"><span id="fPic"></span><input type="file" id="fFile" accept="image/*"></div><label>First name or nickname</label><input id="fName" maxlength="30">
+  <label>Where are you from? (optional)</label><input id="fFrom" maxlength="40">
+  <label>Interests (separate with commas)</label><input id="fInt" maxlength="120" placeholder="music, football, cooking">
+  <label>A short hello</label><textarea id="fBio" rows="3" maxlength="200"></textarea>
+  <p class="row"><button class="btn" id="save" style="flex:1">Save</button><button class="sm g" id="cancel" style="display:none">Cancel</button></p>
+  <p class="note" id="gnote"></p>
+</div></div>
+<div class="ov" id="auth"><div class="box">
+  <h2>👋 Hello Friends</h2>
+  <div class="tabs"><button id="aSign" class="on">Sign up</button><button id="aLog">Log in</button></div>
+  <label>Username</label><input id="aUser" maxlength="20" autocomplete="username" placeholder="letters, numbers, _">
+  <label>Password</label><input id="aPass" type="password" maxlength="64" autocomplete="current-password" placeholder="at least 8 characters">
+  <div id="aConf"><label>Confirm password</label><input id="aPass2" type="password" maxlength="64" autocomplete="new-password"></div>
+  <p><button class="btn" id="aGo" style="width:100%">Create account</button></p>
+  <p class="note" id="aNote"></p>
+  <p class="note">Your password is scrambled in your browser before it’s saved, so nobody can read it. If you forget it, the page owner can reset your account.</p>
+</div></div>
+<div class="ov" id="ask"><div class="box"><h3 id="askT"></h3><textarea id="askI" rows="3" maxlength="300"></textarea><p class="row"><button class="btn" id="askOk">Send</button><button class="sm g" id="askNo">Cancel</button></p></div></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(label,cls,fn)=>{const b=el("button","sm "+cls,label);b.onclick=fn;return b};
+const when=ts=>new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+let db=null,uid=null,me=null,loaded=false,keysOK=false,priv=null,peer=null,tok=0,askCb=null;
+const profiles={},social={},posts={},likes={},comments={},dms={},keyCache={};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3000)}
+function ask(title,ph,cb){$("askT").textContent=title;$("askI").value="";$("askI").placeholder=ph;askCb=cb;$("ask").classList.add("on")}
+$("askOk").onclick=()=>{const v=$("askI").value.trim();$("ask").classList.remove("on");if(v&&askCb)askCb(v)};
+$("askNo").onclick=()=>$("ask").classList.remove("on");
+const TABS=["feed","people","msg","act","me"];TABS.forEach(n=>$("t-"+n).onclick=()=>{TABS.forEach(m=>{$("t-"+m).classList.toggle("on",m==n);$("v-"+m).classList.toggle("on",m==n)});if(n=="act")drawAct();if(n=="me"&&me)mePanel("home")});
+
+/* ---------- encryption (runs only in your browser) ---------- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ALG={name:"ECDH",namedCurve:"P-256"};
+async function initKeys(){
+  let st=null;try{st=JSON.parse(localStorage.getItem("hf_keys_"+uid))}catch(e){}
+  if(st){priv=await crypto.subtle.importKey("jwk",st.priv,ALG,false,["deriveKey"]);keysOK=true;return st.pub}
+  const kp=await crypto.subtle.generateKey(ALG,true,["deriveKey"]);
+  const pj=await crypto.subtle.exportKey("jwk",kp.privateKey),pub=await crypto.subtle.exportKey("jwk",kp.publicKey);
+  try{localStorage.setItem("hf_keys_"+uid,JSON.stringify({priv:pj,pub}));keysOK=!!localStorage.getItem("hf_keys_"+uid)}catch(e){keysOK=false}
+  priv=kp.privateKey;return pub}
+async function sharedKey(pid){
+  const p=profiles[pid];if(!p||!p.pub)return null;const k=JSON.stringify(p.pub);
+  if(keyCache[pid]&&keyCache[pid].k==k)return keyCache[pid].key;
+  const pub=await crypto.subtle.importKey("jwk",p.pub,ALG,false,[]);
+  const key=await crypto.subtle.deriveKey({name:"ECDH",public:pub},priv,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  keyCache[pid]={k,key};return key}
+async function enc(pid,text){const key=await sharedKey(pid);if(!key)throw 0;const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));return{iv:b64(iv),ct:b64(ct)}}
+async function dec(pid,m){try{const key=await sharedKey(pid);return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(m.iv)},key,unb(m.ct)))}catch(e){return null}}
+
+/* ---------- friends / blocking ---------- */
+const soc=id=>{const s=social[id]||{};return{friends:(s.friends||[]).slice(),blocked:(s.blocked||[]).slice()}};
+const nm=id=>(profiles[id]&&(profiles[id].name||profiles[id].username))||"Someone";
+function status(id){const m=soc(uid),t=soc(id);
+  if(m.blocked.includes(id))return"blocked";if(t.blocked.includes(uid))return"blockedme";
+  const a=m.friends.includes(id),b=t.friends.includes(uid);return a&&b?"friends":a?"sent":b?"incoming":"none"}
+const hidden=id=>{const s=status(id);return s=="blocked"||s=="blockedme"};
+async function saveMine(col,map,fn){const d=JSON.parse(JSON.stringify(map[uid]||{}));fn(d);map[uid]=d;render();
+  try{await db.doc(col+"/"+uid).set(d)}catch(e){toast("Couldn’t save that. Please try again.")}}
+const updSoc=fn=>saveMine("social",social,d=>{const s=soc(uid);fn(s);d.friends=s.friends;d.blocked=s.blocked});
+const addF=id=>updSoc(s=>{if(!s.friends.includes(id))s.friends.push(id)});
+const unF=id=>updSoc(s=>{s.friends=s.friends.filter(x=>x!=id)});
+const blockU=id=>{if(peer==id)closeThread();updSoc(s=>{s.friends=s.friends.filter(x=>x!=id);if(!s.blocked.includes(id))s.blocked.push(id)})};
+const unblockU=id=>updSoc(s=>{s.blocked=s.blocked.filter(x=>x!=id)});
+function report(kind,target,ref){ask("Why are you reporting this?","Tell us what happened",async reason=>{
+  try{const s=await db.doc("reports/"+uid).get();const d=s.exists?s.data():{items:[]};
+    d.items=(d.items||[]).concat({kind,target,ref:ref||"",reason,ts:Date.now()}).slice(-50);await db.doc("reports/"+uid).set(d);toast("Thanks. Your report was sent.")}
+  catch(e){toast("Couldn’t send the report.")}})}
+
+/* ---------- feed ---------- */
+$("pBtn").onclick=()=>{const v=$("pText").value.trim();if(!v||!me||!me.name)return;$("pText").value="";
+  saveMine("posts",posts,d=>{d.items=(d.items||[]).concat({id:uid+Date.now(),text:v,ts:Date.now()}).slice(-50)})};
+function drawFeed(){const box=$("feed");box.textContent="";const all=[];
+  for(const a in posts)if(a==uid||(!hidden(a)&&canSee(a)))(posts[a].items||[]).forEach(p=>all.push({a,p}));
+  all.sort((x,y)=>y.p.ts-x.p.ts);
+  if(!all.length){box.appendChild(el("p","note","No posts yet. Be the first!"));return}
+  all.slice(0,60).forEach(({a,p})=>{const c=el("div","card");c.appendChild(av(a,36));c.appendChild(el("h3","",nm(a)));c.appendChild(el("div","note",when(p.ts)));c.appendChild(el("div","",p.text));
+    const lk=Object.values(likes).filter(l=>(l.ids||[]).includes(p.id)).length,mine=((likes[uid]||{}).ids||[]).includes(p.id);
+    const cms=[];for(const u in comments)if(u==uid||!hidden(u))(comments[u].items||[]).filter(x=>x.pid==p.id).forEach(x=>cms.push({u,x}));cms.sort((m,n)=>m.x.ts-n.x.ts);
+    const r=el("div","row");
+    r.appendChild(btn((mine?"♥ ":"♡ ")+lk,mine?"":"g",()=>saveMine("likes",likes,d=>{const l=d.ids||[];d.ids=l.includes(p.id)?l.filter(x=>x!=p.id):l.concat(p.id)})));
+    r.appendChild(btn("💬 Comment ("+cms.length+")","g",()=>ask("Add a comment","Write something kind…",t=>saveMine("comments",comments,d=>{d.items=(d.items||[]).concat({id:uid+Date.now(),pid:p.id,text:t,ts:Date.now()}).slice(-100)}))));
+    if(a==uid)r.appendChild(btn("Delete","r",()=>saveMine("posts",posts,d=>{d.items=(d.items||[]).filter(x=>x.id!=p.id)})));
+    else r.appendChild(btn("Report","r",()=>report("post",a,p.id)));
+    c.appendChild(r);
+    cms.forEach(({u,x})=>{const d=el("div","cm");const b=el("b","",nm(u)+": ");d.append(b,document.createTextNode(x.text));
+      if(u==uid)d.appendChild(btn("✕","g",()=>saveMine("comments",comments,z=>{z.items=(z.items||[]).filter(y=>y.id!=x.id)})));
+      else d.appendChild(btn("Report","r",()=>report("comment",u,x.id)));c.appendChild(d)});
+    box.appendChild(c)})}
+
+/* ---------- people ---------- */
+const ints=s=>String(s||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,8);
+function person(id,st){const p=profiles[id],c=el("div","card");c.appendChild(av(id,44));c.appendChild(el("h3","",p.name+(p.username?" (@"+p.username+")":"")+(p.from?" · "+p.from:"")));
+  if(p.bio)c.appendChild(el("div","",p.bio));const mine=ints(me&&me.interests);
+  ints(p.interests).forEach(i=>{const t=el("span","tag",i);if(mine.includes(i))t.style.background="var(--acc)",t.style.color="var(--ai)";c.appendChild(t)});
+  const r=el("div","row");
+  if(st=="none"&&!p.noReq)r.appendChild(btn("Add friend","",()=>addF(id)));
+  if(st=="sent")r.appendChild(btn("Request sent · Cancel","g",()=>unF(id)));
+  if(st=="incoming")r.appendChild(btn("Accept request","",()=>addF(id)));
+  if(st=="friends"){r.appendChild(btn("Message","",()=>openThread(id)));r.appendChild(btn("Unfriend","g",()=>unF(id)))}
+  if(st=="blocked")r.appendChild(btn("Unblock","",()=>unblockU(id)));
+  else r.appendChild(btn("Block","r",()=>blockU(id)));
+  r.appendChild(btn("Report","r",()=>report("user",id)));c.appendChild(r);return c}
+function drawPeople(){const box=$("people");box.textContent="";const g={incoming:[],friends:[],none:[],sent:[],blocked:[]};
+  Object.keys(profiles).filter(id=>id!=uid&&profiles[id].name).forEach(id=>{const s=status(id);if(s=="none"&&profiles[id].noList)return;if(g[s])g[s].push(id)});
+  const sec=(t,k)=>{if(g[k].length){box.appendChild(el("h4","",t));g[k].forEach(id=>box.appendChild(person(id,k)))}};
+  sec("Friend requests","incoming");sec("Friends","friends");sec("Requests you sent","sent");sec("People to meet","none");sec("Blocked","blocked");
+  if(!box.firstChild)box.appendChild(el("p","note","No one else has joined yet. Share this page with a friend!"))}
+
+/* ---------- private messages ---------- */
+function drawList(){const box=$("flist");box.textContent="";if(peer)return;
+  const f=Object.keys(profiles).filter(id=>id!=uid&&status(id)=="friends");
+  if(!keysOK)box.appendChild(el("p","note","Private messages need browser storage to keep your secret key, and it isn’t available here."));
+  if(!f.length){box.appendChild(el("p","note","Add friends in the People tab. Once they accept, you can message them here."));return}
+  f.forEach(id=>{const c=el("div","card",nm(id));c.style.cursor="pointer";c.onclick=()=>openThread(id);box.appendChild(c)})}
+function openThread(id){peer=id;$("t-msg").click();$("flist").style.display="none";$("thread").style.display="flex";$("tname").textContent=nm(id);drawThread()}
+function closeThread(){peer=null;tok++;$("thread").style.display="none";$("flist").style.display="block";drawList()}
+$("back").onclick=closeThread;
+async function drawThread(){if(!peer)return;const my=++tok,p=peer;
+  const a=((dms[uid]||{}).t||{})[p]||[],b=((dms[p]||{}).t||{})[uid]||[];
+  const all=a.map(m=>({m,me:1})).concat(b.map(m=>({m,me:0}))).sort((x,y)=>x.m.ts-y.m.ts);
+  const out=[];for(const x of all)out.push({me:x.me,ts:x.m.ts,t:await dec(p,x.m)});
+  if(my!=tok)return;const box=$("tmsgs");box.textContent="";
+  if(!out.length)box.appendChild(el("p","note","No messages yet. Say hi!"));
+  out.forEach(o=>{const d=el("div","m"+(o.me?" me":""),o.t==null?"🔒 Can’t read this message on this device":o.t);d.title=when(o.ts);box.appendChild(d)});
+  box.scrollTop=box.scrollHeight;const ok=status(p)=="friends";$("tin").disabled=$("tsend").disabled=!ok||!keysOK}
+async function sendDm(){const v=$("tin").value.trim();if(!v||!peer||status(peer)!="friends"||!keysOK)return;const p=peer;
+  try{const e=await enc(p,v);e.ts=Date.now();$("tin").value="";
+    saveMine("dm",dms,d=>{d.t=d.t||{};d.t[p]=(d.t[p]||[]).concat(e).slice(-80)})}
+  catch(x){toast("Your friend hasn’t set up private messages yet.")}}
+$("tsend").onclick=sendDm;$("tin").onkeydown=e=>{if(e.key=="Enter")sendDm()};
+
+/* ---------- sign up / log in ---------- */
+let account=null,mode="sign",sess=false;
+const sKey=()=>"hf_s_"+uid;
+function setSess(v){sess=v;try{v?localStorage.setItem(sKey(),"1"):localStorage.removeItem(sKey())}catch(e){}}
+function showAuth(m){mode=m;$("aSign").classList.toggle("on",m=="sign");$("aLog").classList.toggle("on",m=="log");$("aConf").style.display=m=="sign"?"":"none";$("aGo").textContent=m=="sign"?"Create account":"Log in";$("aNote").textContent="";$("aPass").autocomplete=m=="sign"?"new-password":"current-password";$("auth").classList.add("on")}
+$("aSign").onclick=()=>showAuth("sign");$("aLog").onclick=()=>showAuth("log");
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb(salt),iterations:150000,hash:"SHA-256"},k,256))}
+$("aGo").onclick=async()=>{const u=$("aUser").value.trim(),pw=$("aPass").value,n=$("aNote");n.textContent="";
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(u)){n.textContent="Username: 3 to 20 letters, numbers or _.";return}
+  if(pw.length<8){n.textContent="Password must be at least 8 characters.";return}
+  $("aGo").disabled=true;
+  try{
+    if(mode=="sign"){
+      if(account){showAuth("log");n.textContent="You already have an account. Please log in.";return}
+      if(pw!=$("aPass2").value){n.textContent="The passwords don’t match.";return}
+      const s=await db.collection("profiles").get();
+      if(s.docs.some(d=>d.id!=uid&&String(d.data().username||"").toLowerCase()==u.toLowerCase())){n.textContent="That username is taken. Try another.";return}
+      const salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+      const acc={username:u,salt,hash:await hashPw(pw,salt),ts:Date.now()};
+      await db.doc("accounts/"+uid).set(acc);account=acc;
+      const p=Object.assign({},me||{},{username:u,pub:window.__pub});await db.doc("profiles/"+uid).set(p);me=p;profiles[uid]=p;
+      setSess(true);$("auth").classList.remove("on");$("aPass").value=$("aPass2").value="";
+      if(!p.name){fill();$("fName").value=u;$("cancel").style.display="none";$("gate").classList.add("on")}
+      render();
+    }else{
+      if(!account){showAuth("sign");n.textContent="No account yet. Please sign up first.";return}
+      const h=await hashPw(pw,account.salt);
+      if(h!=account.hash||u.toLowerCase()!=String(account.username).toLowerCase()){n.textContent="Wrong username or password.";return}
+      setSess(true);$("auth").classList.remove("on");$("aPass").value="";
+    }
+  }catch(e){n.textContent="Something went wrong. Please try again."}
+  finally{$("aGo").disabled=false}};
+const doLogout=()=>{setSess(false);closeThread();$("aPass").value="";showAuth(account?"log":"sign")};
+
+/* ---------- activity, me ---------- */
+let newPic=null;
+const SEEN=()=>"hf_seen_"+uid,SET=()=>"hf_set_"+uid;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},rd=k=>{try{return JSON.parse(lsGet(k))}catch(e){return null}};
+const canSee=a=>{const p=profiles[a]||{};return !p.postsFriends||status(a)=="friends"};
+function av(id,s){const p=profiles[id]||{},w=el("span","av");w.style.width=w.style.height=s+"px";if(typeof p.pic=="string"&&p.pic.indexOf("data:image/")==0){const i=document.createElement("img");i.src=p.pic;i.alt="";w.appendChild(i)}else w.textContent=(p.name||p.username||"?").charAt(0).toUpperCase();return w}
+function applySet(s){const r=document.documentElement;if(s&&s.theme&&s.theme!="auto")r.dataset.theme=s.theme;else r.removeAttribute("data-theme")}
+function acts(){const L=[],ids=((posts[uid]||{}).items||[]).map(p=>p.id);
+ Object.keys(profiles).forEach(id=>{if(id!=uid&&status(id)=="incoming")L.push({k:"req:"+id,t:0,x:nm(id)+" sent you a friend request"})});
+ for(const u in likes)if(u!=uid&&!hidden(u))(likes[u].ids||[]).filter(i=>ids.includes(i)).forEach(i=>L.push({k:"like:"+i+":"+u,t:0,x:nm(u)+" liked your post"}));
+ for(const u in comments)if(u!=uid&&!hidden(u))(comments[u].items||[]).filter(c=>ids.includes(c.pid)).forEach(c=>L.push({k:"cm:"+c.id,t:c.ts,x:nm(u)+" commented: "+c.text.slice(0,60)}));
+ for(const u in dms)if(u!=uid&&status(u)=="friends")((((dms[u]||{}).t||{})[uid])||[]).forEach(m=>L.push({k:"dm:"+u+":"+m.ts,t:m.ts,x:"New private message from "+nm(u)}));
+ return L.sort((a,b)=>b.t-a.t)}
+function drawAct(){const L=acts(),seen=new Set(rd(SEEN())||[]),on=!(rd(SET())||{}).off,n=on?L.filter(i=>!seen.has(i.k)).length:0;
+ $("badge").textContent=n?" ("+n+")":"";const box=$("act");box.textContent="";
+ if(!L.length)box.appendChild(el("p","note","Nothing yet. Likes, comments, friend requests and new messages will show up here."));
+ L.slice(0,50).forEach(i=>{const c=el("div","card",i.x);if(on&&!seen.has(i.k))c.style.borderColor="var(--acc)";if(i.t)c.appendChild(el("div","note",when(i.t)));box.appendChild(c)});
+ if($("v-act").classList.contains("on")&&L.length){lsSet(SEEN(),JSON.stringify(L.map(i=>i.k)));$("badge").textContent=""}}
+function drawMe(){if(!me||!me.name)return;const b=$("meHome");b.textContent="";const c=el("div","card");c.appendChild(av(uid,64));c.appendChild(el("h3","",me.name));c.appendChild(el("div","note","@"+(me.username||"")));if(me.bio)c.appendChild(el("div","",me.bio));b.appendChild(c);
+ [["✏️ Edit profile",openEdit],["🔒 Privacy",()=>mePanel("priv")],["⚙️ Settings",()=>mePanel("set")],["ℹ️ About",()=>mePanel("about")]].forEach(([l,f])=>{const x=el("div","card",l);x.style.cursor="pointer";x.onclick=f;b.appendChild(x)});b.appendChild(btn("Log out","r",doLogout))}
+function mePanel(n){document.querySelectorAll(".mp").forEach(p=>p.style.display=p.id=="me-"+n?"":"none");if(!me)return;
+ if(n=="priv"){$("pNoList").checked=!!me.noList;$("pFriendsPosts").checked=!!me.postsFriends;$("pNoReq").checked=!!me.noReq}
+ if(n=="set"){const s=rd(SET())||{};$("sTheme").value=s.theme||"auto";$("sNotif").checked=!s.off}}
+["pNoList","pFriendsPosts","pNoReq"].forEach(i=>$(i).onchange=async()=>{me=Object.assign({},me,{noList:$("pNoList").checked,postsFriends:$("pFriendsPosts").checked,noReq:$("pNoReq").checked});profiles[uid]=me;render();try{await db.doc("profiles/"+uid).set(me);toast("Saved")}catch(e){toast("Couldn’t save.")}});
+$("sTheme").onchange=$("sNotif").onchange=()=>{const s={theme:$("sTheme").value,off:!$("sNotif").checked};lsSet(SET(),JSON.stringify(s));applySet(s);drawAct()};
+$("fFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(im.width,im.height);c.width=c.height=96;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);newPic=c.toDataURL("image/jpeg",0.7);const i=document.createElement("img");i.src=newPic;i.style.cssText="width:48px;height:48px;border-radius:50%";$("fPic").textContent="";$("fPic").appendChild(i)};im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- profile / start ---------- */
+function fill(){const p=me||{};newPic=null;$("fPic").textContent="";$("fPic").appendChild(av(uid,48));$("fName").value=p.name||"";$("fFrom").value=p.from||"";$("fInt").value=p.interests||"";$("fBio").value=p.bio||""}
+const openEdit=()=>{fill();$("cancel").style.display=me&&me.name?"":"none";$("gate").classList.add("on")};
+$("cancel").onclick=()=>$("gate").classList.remove("on");
+$("save").onclick=async()=>{const name=$("fName").value.trim();if(!name){$("gnote").textContent="Please enter a name.";return}
+  me=Object.assign({},me,{name,from:$("fFrom").value.trim(),interests:$("fInt").value.trim(),bio:$("fBio").value.trim(),pic:newPic!==null?newPic:(me&&me.pic)||"",pub:me&&me.pub||window.__pub,username:(me&&me.username)||(account&&account.username)||""});
+  profiles[uid]=me;$("gate").classList.remove("on");render();
+  try{await db.doc("profiles/"+uid).set(me)}catch(e){toast("Couldn’t save your profile.")}};
+function render(){if(!uid)return;drawFeed();drawPeople();drawList();drawThread();drawAct();drawMe()}
+function watch(col,map){db.collection(col).onSnapshot(s=>{for(const k in map)delete map[k];s.docs.forEach(d=>map[d.id]=d.data());
+  if(col=="profiles"){if(map[uid])me=map[uid];if(!loaded){loaded=true;if(!me||!me.name){fill();$("gate").classList.add("on")}}}
+  render()},()=>toast("Connection problem. Reload the page."))}
+(async function(){
+  try{const user=await claude.use("user"),d=await claude.use("db");uid=user&&await user.id();db=d}catch(e){}
+  if(!uid||!db){$("noauth").classList.add("on");return}
+  window.__pub=await initKeys();applySet(rd(SET()));
+  try{sess=localStorage.getItem(sKey())=="1"}catch(e){}
+  const ac=await db.doc("accounts/"+uid).get().catch(()=>null);account=ac&&ac.exists?ac.data():null;
+  if(!(account&&sess))showAuth(account?"log":"sign");
+  const mine=await db.doc("profiles/"+uid).get().catch(()=>null);
+  if(mine&&mine.exists){const p=mine.data();if(JSON.stringify(p.pub)!=JSON.stringify(window.__pub)){p.pub=window.__pub;await db.doc("profiles/"+uid).set(p).catch(()=>{});toast("New device: older private messages can’t be read here.")}}
+  watch("profiles",profiles);watch("social",social);watch("posts",posts);watch("likes",likes);watch("comments",comments);watch("dm",dms);
+  setTimeout(()=>{if(!loaded&&!me){loaded=true;fill();$("gate").classList.add("on")}},10000)
+})();
+</script></body></html>
